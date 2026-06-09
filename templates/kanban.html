@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Kanban — TaskFlow{% endblock %}
+{% block page_title %}Quadro Kanban{% endblock %}
+{% block page_subtitle %}Visualize o fluxo de trabalho da equipe{% endblock %}
+
+{% block content %}
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+  <!-- PENDENTE -->
+  <div class="bg-slate-50 rounded-xl border border-slate-200">
+    <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+        <h2 class="font-semibold text-slate-700 text-sm">Pendente</h2>
+      </div>
+      <span class="text-xs font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">{{ pendentes|length }}</span>
+    </div>
+    <div class="p-3 space-y-3 min-h-32">
+      {% for t in pendentes %}
+        {% include "_card.html" %}
+      {% else %}
+        <p class="text-xs text-center text-slate-400 py-6">Sem tarefas pendentes</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- EM ANDAMENTO -->
+  <div class="bg-slate-50 rounded-xl border border-slate-200">
+    <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-blue-400"></span>
+        <h2 class="font-semibold text-slate-700 text-sm">Em Andamento</h2>
+      </div>
+      <span class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">{{ em_andamento|length }}</span>
+    </div>
+    <div class="p-3 space-y-3 min-h-32">
+      {% for t in em_andamento %}
+        {% include "_card.html" %}
+      {% else %}
+        <p class="text-xs text-center text-slate-400 py-6">Nenhuma em andamento</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- CONCLUÍDA -->
+  <div class="bg-slate-50 rounded-xl border border-slate-200">
+    <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+        <h2 class="font-semibold text-slate-700 text-sm">Concluída</h2>
+      </div>
+      <span class="text-xs font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">{{ concluidas|length }}</span>
+    </div>
+    <div class="p-3 space-y-3 min-h-32">
+      {% for t in concluidas %}
+        {% include "_card.html" %}
+      {% else %}
+        <p class="text-xs text-center text-slate-400 py-6">Nenhuma concluída ainda</p>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

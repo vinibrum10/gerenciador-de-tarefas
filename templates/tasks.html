@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Tarefas — TaskFlow{% endblock %}
+{% block page_title %}Tarefas{% endblock %}
+{% block page_subtitle %}Gerencie e acompanhe todas as tarefas da equipe{% endblock %}
+
+{% block content %}
+
+<!-- FILTROS -->
+<form method="GET" action="{{ url_for('tarefas') }}"
+      class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 mb-6 flex flex-wrap gap-3 items-end">
+
+  <div class="flex-1 min-w-40">
+    <label class="block text-xs font-medium text-slate-500 mb-1">Buscar</label>
+    <input type="text" name="busca" value="{{ busca }}" placeholder="Nome da tarefa..."
+           class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"/>
+  </div>
+
+  <div class="min-w-36">
+    <label class="block text-xs font-medium text-slate-500 mb-1">Status</label>
+    <select name="status" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+      <option value="">Todos</option>
+      <option value="pendente"     {% if status_f == 'pendente'     %}selected{% endif %}>Pendente</option>
+      <option value="em_andamento" {% if status_f == 'em_andamento' %}selected{% endif %}>Em Andamento</option>
+      <option value="concluida"    {% if status_f == 'concluida'    %}selected{% endif %}>Concluída</option>
+    </select>
+  </div>
+
+  <div class="min-w-36">
+    <label class="block text-xs font-medium text-slate-500 mb-1">Prioridade</label>
+    <select name="prioridade" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+      <option value="">Todas</option>
+      <option value="alta"  {% if prioridade_f == 'alta'  %}selected{% endif %}>Alta</option>
+      <option value="media" {% if prioridade_f == 'media' %}selected{% endif %}>Média</option>
+      <option value="baixa" {% if prioridade_f == 'baixa' %}selected{% endif %}>Baixa</option>
+    </select>
+  </div>
+
+  <div class="min-w-40">
+    <label class="block text-xs font-medium text-slate-500 mb-1">Responsável</label>
+    <select name="responsavel" class="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+      <option value="">Todos</option>
+      {% for r in responsaveis %}
+        <option value="{{ r }}" {% if responsavel_f == r %}selected{% endif %}>{{ r }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <button type="submit"
+          class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+    Filtrar
+  </button>
+  <a href="{{ url_for('tarefas') }}"
+     class="border border-slate-200 text-slate-600 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+    Limpar
+  </a>
+</form>
+
+<!-- TABELA -->
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+    <p class="text-sm text-slate-500">
+      <span class="font-semibold text-slate-700">{{ tarefas|length }}</span> tarefa(s) encontrada(s)
+    </p>
+  </div>
+
+  {% if tarefas %}
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-slate-50 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <th class="px-5 py-3">Tarefa</th>
+          <th class="px-4 py-3">Responsável</th>
+          <th class="px-4 py-3">Prioridade</th>
+          <th class="px-4 py-3">Status</th>
+          <th class="px-4 py-3">Prazo</th>
+          <th class="px-4 py-3 text-right">Ações</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for t in tarefas %}
+        <tr class="hover:bg-slate-50 transition-colors {% if t.atrasada %}bg-red-50 hover:bg-red-50{% endif %}">
+          <!-- Tarefa -->
+          <td class="px-5 py-4 max-w-xs">
+            <p class="font-medium text-slate-800 truncate">{{ t.titulo }}</p>
+            {% if t.descricao %}
+              <p class="text-xs text-slate-400 truncate mt-0.5">{{ t.descricao }}</p>
+            {% endif %}
+          </td>
+
+          <!-- Responsável -->
+          <td class="px-4 py-4">
+            {% if t.responsavel %}
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                  {{ t.responsavel[0].upper() }}
+                </div>
+                <span class="text-slate-700 truncate max-w-24">{{ t.responsavel }}</span>
+              </div>
+            {% else %}
+              <span class="text-slate-400">—</span>
+            {% endif %}
+          </td>
+
+          <!-- Prioridade -->
+          <td class="px-4 py-4">
+            {% if t.prioridade == 'alta' %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Alta
+              </span>
+            {% elif t.prioridade == 'media' %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Média
+              </span>
+            {% else %}
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Baixa
+              </span>
+            {% endif %}
+          </td>
+
+          <!-- Status -->
+          <td class="px-4 py-4">
+            <select onchange="window.location='/status/{{ t.id }}/'+this.value"
+                    class="text-xs rounded-full px-3 py-1 font-semibold border-0 cursor-pointer focus:ring-2 focus:ring-brand-500
+                    {% if t.status == 'concluida' %}bg-emerald-100 text-emerald-700
+                    {% elif t.status == 'em_andamento' %}bg-blue-100 text-blue-700
+                    {% else %}bg-amber-100 text-amber-700{% endif %}">
+              <option value="pendente"     {% if t.status == 'pendente'     %}selected{% endif %}>Pendente</option>
+              <option value="em_andamento" {% if t.status == 'em_andamento' %}selected{% endif %}>Em Andamento</option>
+              <option value="concluida"    {% if t.status == 'concluida'    %}selected{% endif %}>Concluída</option>
+            </select>
+          </td>
+
+          <!-- Prazo -->
+          <td class="px-4 py-4 whitespace-nowrap">
+            {% if t.atrasada %}
+              <span class="text-xs font-semibold text-red-600">
+                ⚠ {{ t.prazo_formatado }}
+              </span>
+            {% elif t.dias_restantes == 0 %}
+              <span class="text-xs font-semibold text-orange-500">Hoje</span>
+            {% elif t.prazo %}
+              <span class="text-xs text-slate-600">{{ t.prazo_formatado }}</span>
+            {% else %}
+              <span class="text-slate-400">—</span>
+            {% endif %}
+          </td>
+
+          <!-- Ações -->
+          <td class="px-4 py-4">
+            <div class="flex items-center justify-end gap-2">
+              <a href="{{ url_for('editar_tarefa', id=t.id) }}"
+                 class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors" title="Editar">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </a>
+              <a href="{{ url_for('excluir_tarefa', id=t.id) }}"
+                 onclick="return confirm('Excluir esta tarefa?')"
+                 class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors" title="Excluir">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="text-center py-16 text-slate-400">
+      <svg class="w-12 h-12 mx-auto mb-4 text-slate-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
+      </svg>
+      <p class="font-medium text-slate-500">Nenhuma tarefa encontrada</p>
+      <p class="text-sm mt-1">Tente mudar os filtros ou <a href="{{ url_for('nova_tarefa') }}" class="text-brand-600 hover:underline">crie uma nova tarefa</a></p>
+    </div>
+  {% endif %}
+</div>
+
+{% endblock %}

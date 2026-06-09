@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — TaskFlow{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Visão geral do andamento das tarefas{% endblock %}
+
+{% block content %}
+
+<!-- STAT CARDS -->
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <p class="text-xs text-slate-500 font-medium uppercase tracking-wider">Total</p>
+    <p class="text-3xl font-bold text-slate-800 mt-1">{{ total }}</p>
+    <p class="text-xs text-slate-400 mt-1">tarefas cadastradas</p>
+  </div>
+
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <p class="text-xs text-amber-500 font-medium uppercase tracking-wider">Pendentes</p>
+    <p class="text-3xl font-bold text-amber-500 mt-1">{{ pendentes }}</p>
+    <p class="text-xs text-slate-400 mt-1">aguardando início</p>
+  </div>
+
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <p class="text-xs text-blue-500 font-medium uppercase tracking-wider">Em Andamento</p>
+    <p class="text-3xl font-bold text-blue-500 mt-1">{{ em_andamento }}</p>
+    <p class="text-xs text-slate-400 mt-1">em execução</p>
+  </div>
+
+  <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm">
+    <p class="text-xs text-emerald-500 font-medium uppercase tracking-wider">Concluídas</p>
+    <p class="text-3xl font-bold text-emerald-500 mt-1">{{ concluidas }}</p>
+    <p class="text-xs text-slate-400 mt-1">finalizadas</p>
+  </div>
+
+  <div class="bg-white rounded-xl p-5 border border-red-100 shadow-sm">
+    <p class="text-xs text-red-500 font-medium uppercase tracking-wider">Atrasadas</p>
+    <p class="text-3xl font-bold text-red-500 mt-1">{{ atrasadas }}</p>
+    <p class="text-xs text-slate-400 mt-1">prazo vencido</p>
+  </div>
+
+</div>
+
+<!-- PROGRESS BAR -->
+<div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm mb-8">
+  <div class="flex items-center justify-between mb-2">
+    <p class="text-sm font-semibold text-slate-700">Progresso geral</p>
+    <p class="text-sm font-bold text-brand-600">{{ pct }}% concluído</p>
+  </div>
+  <div class="w-full bg-slate-100 rounded-full h-3">
+    <div class="bg-brand-600 h-3 rounded-full transition-all duration-500" style="width: {{ pct }}%"></div>
+  </div>
+  <p class="text-xs text-slate-400 mt-2">{{ concluidas }} de {{ total }} tarefas concluídas</p>
+</div>
+
+<!-- BOTTOM GRID -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+  <!-- Recentes -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-slate-700">Tarefas Recentes</h2>
+      <a href="{{ url_for('tarefas') }}" class="text-xs text-brand-600 hover:underline">Ver todas</a>
+    </div>
+    <ul class="divide-y divide-slate-50">
+      {% for t in recentes %}
+      <li class="px-5 py-3 flex items-center justify-between hover:bg-slate-50 transition-colors">
+        <div class="flex items-center gap-3 min-w-0">
+          {% if t.status == 'concluida' %}
+            <span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"></span>
+          {% elif t.status == 'em_andamento' %}
+            <span class="w-2 h-2 rounded-full bg-blue-400 flex-shrink-0"></span>
+          {% else %}
+            <span class="w-2 h-2 rounded-full bg-amber-400 flex-shrink-0"></span>
+          {% endif %}
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-slate-700 truncate">{{ t.titulo }}</p>
+            <p class="text-xs text-slate-400">{{ t.responsavel or 'Sem responsável' }}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0 ml-4">
+          {% if t.atrasada %}
+            <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-600 font-medium">Atrasada</span>
+          {% elif t.prazo %}
+            <span class="text-xs text-slate-400">{{ t.prazo_formatado }}</span>
+          {% endif %}
+        </div>
+      </li>
+      {% else %}
+      <li class="px-5 py-8 text-center text-slate-400 text-sm">Nenhuma tarefa cadastrada ainda.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- Urgentes -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-slate-700">🔴 Alta Prioridade</h2>
+      <a href="{{ url_for('tarefas', prioridade='alta') }}" class="text-xs text-brand-600 hover:underline">Ver todas</a>
+    </div>
+    <ul class="divide-y divide-slate-50">
+      {% for t in urgentes %}
+      <li class="px-5 py-3 flex items-center justify-between hover:bg-slate-50 transition-colors">
+        <div class="min-w-0">
+          <p class="text-sm font-medium text-slate-700 truncate">{{ t.titulo }}</p>
+          <p class="text-xs text-slate-400">{{ t.responsavel or 'Sem responsável' }}</p>
+        </div>
+        <div class="flex-shrink-0 ml-4">
+          {% if t.dias_restantes is not none %}
+            {% if t.dias_restantes < 0 %}
+              <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-600 font-medium">{{ t.dias_restantes|abs }}d atraso</span>
+            {% elif t.dias_restantes == 0 %}
+              <span class="text-xs px-2 py-0.5 rounded-full bg-orange-100 text-orange-600 font-medium">Vence hoje</span>
+            {% else %}
+              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">{{ t.dias_restantes }}d restantes</span>
+            {% endif %}
+          {% endif %}
+        </div>
+      </li>
+      {% else %}
+      <li class="px-5 py-8 text-center text-slate-400 text-sm">Nenhuma tarefa urgente.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+</div>
+
+{% endblock %}
